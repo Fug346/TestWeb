@@ -1,0 +1,83 @@
+! ルータ0の設定
+en
+conf t
+
+int s0/0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+
+int s0/0/1
+ip address 192.168.4.2 255.255.255.0
+no shutdown
+
+! ルーティングの方式を「OSPF」をプログラム番号1で起動
+router ospf 1
+
+! 利用中のネットワークは192.168.1.0/24
+! 0.0.0.255は255.255.255.0を反転させたもの。「ワイルドカードマスク」
+! AREAは、OSPFを有効にする範囲。0グループで有効にしている。
+
+network 192.168.1.0 0.0.0.255 area 0
+network 192.168.4.0 0.0.0.255 area 0
+
+==============================================
+
+en
+conf t
+
+int s0/0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+
+int s0/0/1
+ip address 192.168.1.2 255.255.255.0
+no sh
+
+int g0/0
+ip address 192.168.20.254 255.255.255.0
+no sh
+
+router ospf 1
+
+network 192.168.2.0 0.0.0.255 area 0
+network 192.168.1.0 0.0.0.255 area 0
+network 192.168.20.0 0.0.0.255 area 0
+
+==============================================
+
+en
+conf
+
+int s0/0/0
+ip address 192.168.3.1 255.255.255.0
+no sh
+
+int s0/0/1
+ip address 192.168.2.2 255.255.255.0
+no sh
+
+router ospf 1
+network 192.168.3.0 0.0.0.255 area 0
+network 192.168.2.0 0.0.0.255 area 0
+
+==============================================
+
+en
+conf
+
+int s0/0/0
+ip address 192.168.4.1 255.255.255.0
+no sh
+
+int s0/0/1
+ip address 192.168.3.2 255.255.255.0
+no sh
+
+int g0/0
+ip address 192.168.10.254 255.255.255.0
+no sh
+
+router ospf 1
+network 192.168.4.0 0.0.0.255 area 0
+network 192.168.3.0 0.0.0.255 area 0
+network 192.168.10.0 0.0.0.255 area 0

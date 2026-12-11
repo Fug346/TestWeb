@@ -1,0 +1,44 @@
+!SWITCHの設定のコマンド
+
+! グローバルコンフィグレーションモードに移行
+en 
+conf t 
+
+! VLANをつくる
+!まずはデータVLANをつくる
+VLAN10
+VLAN20
+
+! 次に、ネイティブVLANをつくる
+VLAN 99
+
+! この時点では、DATA VLAN と NATIVE VLANの違いはない
+! 各ポートをVLANに所属させる。
+! まず、F0/1ぽーとから、F0/12ポートまで「VLAN10」に所属させてみる。
+! F0/1 - 12ポートまでを選択
+int f0/1 - 12
+
+! ポートをアクセスポート(DATAVLAN)にする
+sw m a 
+
+! VLAN10を割り当てる。これでVLAN10はデータVLANになる
+sw a v 10 (switchport access vlan 10)
+
+! F0/13 - 24 までを選択 
+int r f0/13 - 24
+
+! ポートをアクセスポート(DATAVLAN)にする
+sw m a
+
+! VLAN10を割り当てる。これでVLAN10はデータVLANになる
+sw a v 20
+
+
+! g0/1をトランクポートにしてVLAN99をネイティブLANにする。
+int g0/1
+
+! ポートをトランクポートにする
+switchport mode trunk
+
+!VLAN99を割り当てて、ネイティブVLANにする
+switchport trunk native vlan 99

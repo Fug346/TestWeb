@@ -1,0 +1,224 @@
+1. ユーザー・グループ管理
+	Linuxでは、ユーザーとグループを使ってアクセス権限を管理する。
+	
+	useradd		ユーザー作成
+	userdel		ユーザー削除
+	userdel -r	ユーザーとホームディレクトリを削除
+	usermod		ユーザー情報の変更
+	passwd		パスワード設定・変更
+	groupadd	グループ作成
+	groupdel		グループ削除
+	groupmod	グループ情報の変更
+	gpasswd		グループメンバーの管理
+	id			ユーザーID・所属グループの確認
+
+	グループの指定
+		groupadd -g 2001 development
+
+
+	GIDを指定してグループを作成。
+		useradd -g development bob
+
+
+	プライマリグループを指定してユーザーを作成。
+		usermod -aG development bob
+
+
+	補助グループにユーザーを追加。
+		gpasswd -d bob development
+
+
+	ユーザーをグループから削除。
+		usermod -g deploy bob
+
+
+	プライマリグループを変更。
+	重要な違い
+	- -g：プライマリグループ
+	- -G：補助グループ
+	- -aG：既存の補助グループを維持して追加
+	
+2. 共有ディレクトリとアクセス権限
+	複数のユーザーでファイルを共有する場合、グループを利用する。
+	
+	mkdir	ディレクトリ作成
+	chown	所有者・グループ変更
+	chmod	アクセス権限変更
+	ls -l		権限・所有者の確認
+
+	例：
+	mkdir /project
+	chown root:development /project
+	chmod 770 /project
+
+
+	chmod 770 の意味：
+	所有者	rwx	7
+	グループ	rwx	7
+	その他	---	0
+
+	- r：読み取り（4）
+	- w：書き込み（2）
+	- x：実行（1）
+	
+	特殊なアクセス権限
+	- SUID：実行時にファイル所有者の権限で実行
+	- SGID：実行時にファイルのグループ権限を利用。ディレクトリでは作成ファイルに親ディレクトリのグループを継承させる
+	- Sticky Bit：ディレクトリ内のファイル削除を所有者などに制限する
+	
+3. sudo・sudoers
+	一般ユーザーが管理者権限でコマンドを実行するための仕組み。
+		sudo command
+
+	sudoの設定ファイル：
+		/etc/sudoers
+
+	編集するときは必ず visudo を使用する。
+		visudo
+
+	設定例：
+		bob ALL=(ALL) ALL
+
+	意味：
+	- bob：対象ユーザー
+	- ALL：すべてのホスト
+	- (ALL)：すべてのユーザー権限
+	- ALL：すべてのコマンド
+	パスワード入力を省略する設定：
+	bob ALL=(ALL) NOPASSWD: ALL
+
+
+	設定確認：
+		visudo -c
+		
+		
+4. PAM・パスワード品質管理
+	PAM（Pluggable Authentication Modules）は、Linuxの認証処理を管理する仕組み。
+
+	主な設定ファイル：
+	/etc/pam.d/					PAMの認証設定
+	/etc/security/pwquality.conf		パスワード品質設定
+	/etc/login.defs				パスワード有効期限などの設定
+	/etc/authselect/				認証プロファイル関連の設定
+
+	pwqualityの主な設定
+	minlen			最小文字数
+	ucredit			大文字の条件
+	lcredit			小文字の条件
+	dcredit			数字の条件
+	ocredit			記号の条件
+	minclass			必要な文字種の数
+	maxrepeat		同じ文字の連続回数
+	difok			旧パスワードと異なる文字数
+	usercheck		ユーザー名を含むパスワードのチェック
+	gecoscheck		ユーザー情報を含むパスワードのチェック
+	enforce_for_root	rootにも品質チェックを適用
+
+	設定例：
+	minlen = 12
+	minclass = 3
+	maxrepeat = 2
+	
+	
+	
+5. プロセス管理
+	プロセスとは、実行中のプログラムのこと。
+
+	ps			プロセス情報を表示
+	ps aux		全ユーザーのプロセス情報を表示
+	top			プロセスをリアルタイム監視
+	pstree		プロセスの親子関係を表示
+	pgrep		プロセスを名前などで検索
+	kill			プロセスにシグナルを送信
+
+	プロセスの重要な項目
+	- PID：プロセスID
+	- PPID：親プロセスID
+	- TTY：端末情報
+	- STAT：プロセスの状態
+	- %CPU：CPU使用率
+	- %MEM：メモリ使用率
+	
+	
+	例：
+	ps aux
+
+	top
+
+
+	top の終了は q キー。
+
+	親子関係はpstreeで確認できる。
+	
+
+6.プロセスの優先度（nice値）
+	nice値はプロセスの実行優先度を調整する値。
+
+	重要
+	 範囲は -20 ～ 19
+	 
+	nice値	優先度
+	-20		最も高い
+	    0		標準
+	  19		最も低い
+
+	つまり、nice値が小さいほど優先度が高い。
+	nice -n 10 command
+
+
+	指定したnice値でプロセスを起動する。
+	renice -n 5 -p 1234
+
+7. ジョブ管理
+	フォアグラウンドとバックグラウンドを切り替えて、複数の作業を進める仕組み。
+	
+	操作		意味
+	&		バックグラウンドで実行
+	Ctrl + Z	フォアグラウンド処理を一時停止
+	bg		バックグラウンドで再開
+	fg		フォアグラウンドに戻す
+	jobs	ジョブ一覧を表示
+
+	例：
+	sleep 3600 &
+		バックグラウンドで実行。
+		
+	jobs
+		ジョブの確認。
+		
+	fg %1
+		ジョブ番号1をフォアグラウンドに戻す。
+		
+	bg %1
+		ジョブ番号1をバックグラウンドで再開。
+
+8. シグナルとプロセス終了
+	シグナルは、プロセスに対して終了や再読み込みなどの指示を送る仕組み。
+	
+	シグナル		番号		意味
+	SIGHUP		1		端末切断・再読み込み
+	SIGINT		2		割り込み
+	SIGKILL		9		強制終了
+	SIGTERM	15		終了要求
+
+	kill 1234
+		PID 1234にSIGTERMを送る。
+		
+	kill -9 1234
+		PID 1234を強制終了する。
+
+	基本的には、まず通常の終了要求を送り、それでも終了しない場合にSIGKILLを使用する。
+		
+		
+重要ポイント一覧
+	分野			特に覚えること
+	ユーザー管理	useradd、usermod、userdel
+	グループ管理	-g と -G の違い
+	権限管理		chmod、chown、SUID・SGID・Sticky Bit
+	sudo		visudo、sudoersの書式
+	PAM		PAMの役割、設定ファイル
+	パスワード		minlen、minclass、maxrepeat
+	プロセス		PID、PPID、ps、top
+	優先度		nice値 -20～19
+	ジョブ管理		jobs、bg、fg
+	シグナル		SIGTERMとSIGKILLの違い	

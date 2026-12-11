@@ -1,0 +1,72 @@
+〇SSH公開鍵認証
+	公開鍵認証とは・・・
+	→SSH接続時に、秘密鍵と公開鍵のペアを利用して本人確認を行う認証方式。
+	
+	秘密鍵 … クライアント側に保存して、本人確認に使用
+	公開鍵 … サーバー側に保存して、認証に使用
+	
+	※秘密鍵は他人に渡さず、安全に管理する。
+	
+	・鍵ペアの作成
+	  RSA方式
+		ssh-keygen -t rsa
+		
+	  ED25519方式
+	  	ssh-keygen -t ed25519
+	  	
+	  ※鍵はホームディレクトリの.sshに保存される。
+	  
+	  ・ファイルの確認
+	  	ls -a
+	  	ls -la
+	  	
+	  	※ -a … 隠しファイルも表示する
+	  	    -l  … 詳細情報やアクセス権限を表示する。
+	  
+	  ・公開鍵の登録
+	  	cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+	  	
+	  	※ > … 上書き
+	  	    >> … 追記
+	  	    
+	  
+〇ファイル権限の設定
+	  ・アクセス権限の変更
+	  	chmod 700 ~/.ssh
+		chmod 600 ~/.ssh/id_rsa
+		chmod 644 ~/.ssh/id_rsa.pub
+		chmod 600 ~/.ssh/authorized_keys
+		
+	・権限の確認
+		ls -la ~/.ssh
+		ls -ld ~/.ssh
+		
+		※ ls -la … ディレクトリ内のファイル権限を確認する
+		    ls -ld … ディレクトリ事態の権限を確認する
+		    
+		    
+〇SSHの設定
+	SSH設定ファイルは/etc/ssh/sshd_config
+	
+	・主な設定項目
+		Port				… SSHの接続ポート
+		PermitRootLogin		… rootでのログイン許可
+		PasswordAuthentication	… パスワード認証の許可
+		PubkeyAuthentication	… 公開鍵認証の許可
+		
+	
+	・設定例
+		PasswordAuthentication no
+		PubkeyAuthentication yes
+		PermitRootLogin no
+		
+		※許可はYes,Noで記述。#でコメントアウト可。
+		
+	・SSHサービスの確認
+		systemctl status sshd
+		→「active (running)」なら正常に稼働している。
+		
+	・SSHサービスの再起動
+		systemctl restart sshd
+		→設定変更を反映させる。
+	

@@ -1,0 +1,139 @@
+1.配列とfor文
+   通常の配列の各要素を取り出すには従来通りforを使用する。
+   
+   例)
+   	servers=("web01" "web02")
+   	
+   	for server in "$(servers[@])"
+   	do
+   		echo "{$server}"
+   	done
+   	
+   	描き方としてはforeach文に近い
+   	
+   	
+2.連想配列
+   連想配列とは、数字ではなく名前(キー)を使って値を管理する配列。
+   
+   宣言と代入
+   	declare -A server
+   	
+   	server[host]="localhost"
+   	server[port]=3306
+   	
+   値の取得
+   	echo "{server[host]}"
+   	echo "{server[port]}"
+   	
+   キーの値の一覧
+   	echo "${!server[@]}"
+   		- キーの一覧
+   	echo "${server[@]}"
+   		- 値の一覧
+   		
+   連想配列の繰り返し処理
+   	for key in "${!server[@]}"
+   	do
+   		echo "key : ${server[$key]}"
+   	done
+   	
+   	
+   	※ declare -A で連想配列を宣言する。
+   	    ${!配列名[@]}でキーを取得する。
+   	    ${配列名[キー]}を取得する。
+   	    
+   	    
+３．条件分岐と比較演算子
+
+   例）
+	ｉｆ［[条件］]
+	then
+		echo "条件成立"
+	ｅｌｓｅ
+		ｅｃｈｏ "条件不成立"
+	ｆｉ
+	
+
+   主な比較演算子
+   	-eq(equal)				等しい
+   	-ne(not equal)			等しくない
+   	-gt(greater than)			より大きい
+   	-lt(less than)				より小さい
+   	-ge(greater than or equal)	以上
+   	-le(less than or equal)		以下
+   	
+   	
+   文字列の判定	
+   	==					文字列が等しい
+   	!=					文字列が等しくない
+   	-z(zero length)		文字列が空
+   	-n(not zero length)		文字列が空ではない
+   	
+   	
+   例)
+   	score=80
+   	
+   	if[[$score -ge 60]]
+   	then
+   		echo "合格"
+   	else
+   		echo "不合格"
+   	fi
+   	
+   	$scoreが60以上であれば合格
+   	
+   	
+4.ファイル・ディレクトリの判定
+   ファイルディレクトリの存在、種類、アクセス権限などを確認できる。
+   	
+   	-f		通常ファイルか否か
+   	-d		ディレクトリか
+   	-e(exist)	ファイル・ディレクトリが存在するか
+   	-r		読み込み可能か
+   	-w		書き込み可能か
+   	-x		実行可能か
+   
+   例)
+   	if [[-f "/etc/hosts"]]
+   	than
+   		echo "通常ファイルです"
+   	fi
+   	
+   	
+5.算術評価文
+   Bashでは、数値の比較に算術評価文を使用することができる。
+   
+   例)
+   	a=10
+   	b=20
+   	
+   	if (( a < b ))
+   	then
+   		echo "aはbよりも小さい"
+   	fi
+   	
+   上記(3.)の記述に比べて直感的で記述しやすいが、互換性等には配慮する必要がある。
+   
+   
+6.while文とファイルの読み込み
+   ファイルを1行ずつ読み込んで処理する場合は【while read】を使用する。
+   
+   例)
+   	while read line
+   	do
+   		echo "$line"
+   	done < file.txt
+   	
+   	
+   	file.txtを一行ずつ読み込んで$lineに格納する処理
+   	
+   	
+7.IFS(内部フィード区切り文字)
+   IFSは、文字列を分割するときの区切り文字を指定する環境変数。
+   
+   標準では【空白】、【タブ】、【改行】の三種類が設定されている。
+   
+   ＩＦＳによって、文字列やファイルの内容がどのように分割されるかが変わる。
+   
+   また、空白やバックスラッシュなどの特殊な文字を扱う場合は、意図しない分割や解釈を防ぐため
+   に引用符やエスケープを使用する。

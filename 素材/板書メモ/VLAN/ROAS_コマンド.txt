@@ -1,0 +1,42 @@
+!ROASの設定
+!SWITCHの設定
+
+en
+conf t
+
+VLAN 10
+VLAN 20
+VLAN 99
+
+int r f0/1 - 12
+sw mo a
+sw a vlan 10
+
+int r f0/13 - 24
+sw mo a
+sw a v 20
+
+int g0/1
+sw mo trunk
+sw trunk native vlan 99
+
+!ルータ側
+en 
+conf t
+
+!.10サブインターフェイスをつくる
+int g0/0.10
+encapsulation dot1q 10
+ip address 192.168.10.254 255.255.255.0
+
+!.20サブインターフェイスをつくる
+int g0/0.20
+encapsulation dot1q 20
+ip address 192.168.20.254 255.255.255.0
+
+! VLAN99を処理させる (ネイティブVLAN)
+int g0/0.99
+encapsulation dot1q 99 native
+
+int g0/0
+no shutdown

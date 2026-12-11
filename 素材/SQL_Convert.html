@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #main{
+            display: flex;
+            align-items: center;
+            margin: 0 auto;
+        }
+    </style>
+    <script>
+function parseCSVLine(line) {
+    let result = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        let char = line[i];
+
+        if (char === '"') {
+            inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+            result.push(current);
+            current = "";
+        } else {
+            current += char;
+        }
+    }
+
+    result.push(current);
+
+    return result;
+}
+
+function Insert() {
+    let table_name = document.getElementById("table").value;
+    let csv = document.getElementById("input").value;
+    let val = document.getElementById("val").value;
+
+    let rows = csv.split(/\r?\n/);
+    let output = [];
+
+    for (let row of rows) {
+
+        if (row.trim() === "") continue;
+
+        let cols = parseCSVLine(row);
+
+        let result = cols.map(col => {
+
+            col = col.trim();
+
+            // 空欄をそのまま空文字として出力
+            if (col === "") {
+                return "''";
+            }
+
+            // 先頭末尾のダブルクォート除去
+            if (col.startsWith('"') && col.endsWith('"')) {
+                col = col.slice(1, -1);
+            }
+
+            // シングルクォートをエスケープ
+            col = col.replace(/'/g, "''");
+
+            // 数値ならクォートしない
+            if (!isNaN(col) && col !== "") {
+                return col;
+            }
+
+            return `'${col}'`;
+        });
+
+        output.push(
+            `INSERT INTO ${table_name} (${val}) VALUES (${result.join(",")});`
+        );
+    }
+
+    document.getElementById("output").value = output.join("\n");
+}
+</script>
+</head>
+<body>
+    <form action="" method="post">
+        <span>テーブル名を入力 : </span>
+        <input type="text" name="" id="table">
+        <span>カラムを入力(コンマ区切り)</span>
+        <input type="text" name="" id="val">
+        <div id="main">
+            <textarea name="" id="input" rows="50" cols="50"></textarea>
+            <div>→</div>
+            <textarea name="" id="output" rows="50" cols="50"></textarea>
+        </div>
+        <button type="button" onclick="Insert()">変換</button>
+    </form>
+</body>
+</html>

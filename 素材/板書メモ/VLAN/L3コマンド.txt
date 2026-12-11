@@ -1,0 +1,57 @@
+!L2スイッチの設定
+en
+conf t
+
+!Data VLAN
+
+VLAN 10
+VLAN 20
+
+!Native VLAN
+VLAN 99
+
+int r f0/1 - 12 
+sw m a
+sw a vlan 10
+
+int r f0/13 - 24
+sw m a
+sw a vlan 20
+
+int g0/1
+sw m tr
+sw tr native vlan 99
+
+!=================================
+! L3の設定
+
+en
+conf t
+
+VLAN 10
+VLAN 20
+VLAN 99
+
+ip routing
+
+! VLAN10にGWルータを作る
+int vlan 10
+ip address 192.168.10.254 255.255.255.0
+no shutdown
+
+! VLAN20にGWルータを作る
+int vlan 20
+ip address 192.168.20.254 255.255.255.0
+no shutdown
+
+int g1/0/1
+sw m a
+sw a vlan 10
+
+int g1/0/2
+sw m a
+sw a vlan 20
+
+int g1/0/3
+sw m tr
+sw tr native vlan 99

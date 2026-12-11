@@ -1,0 +1,39 @@
+!レガシー接続の例(switch/中央に
+!一番上部にあるスイッチは何もしない
+
+en
+conf t
+VLAN 10
+VLAN 20
+
+int r f0/1 - 12
+sw m a
+sw a vlan 10
+
+int f0/13 - 24
+sw m a
+sw a vlan 20
+
+!ルーターの設定(VLAN 10用)
+en
+conf t
+
+int g0/0
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+
+int g0/1
+ip address 192.168.99.1 255.255.255.0
+no shutdown
+
+!ルーターの設定(VLAN 20用)
+en
+conf t
+
+int g0/0
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+
+int g0/1
+ip address 192.168.99.2 255.255.255.0
+no shutdown

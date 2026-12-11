@@ -1,16 +1,28 @@
+
 <!doctype html>
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>アカウント認証</title>
   </head>
   <body>
-    <form action="HTML/result.html" method="post">
+    <form id="loginForm">
       <div>アカウント認証</div>
-      ユーザー名 : <input type="text" name="" id="name" /><br />
-      パスワード : <input type="password" name="" id="pass" />
+
+      ユーザー名：
+      <input type="text" id="name" required />
+      <br />
+
+      パスワード：
+      <input type="password" id="pass" required />
+      <br />
+
       <button type="submit">認証</button>
     </form>
+
+    <p id="message"></p>
+
+    <script src="login.js"></script>
   </body>
 </html>
